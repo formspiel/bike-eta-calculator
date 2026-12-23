@@ -16,11 +16,11 @@ A mobile-first web app for calculating estimated arrival time on a bike ride. En
 - Dark and light mode, follows OS setting
 - Text size follows your device's text size preference — increase it in iOS Settings → Accessibility → Larger Text, or Android Settings → Display → Font size. Note: the iOS Control Centre text size shortcut does not apply to web apps.
 - Designed for accessibility, targeting WCAG 2.2 AA
-- Works reliably even offline — a service worker caches the app so it loads even after force-quitting in flight mode
+- Works reliably even offline — a service worker caches the app so it loads even after force-quitting in flight mode; with a poor signal the cached copy appears after 2 seconds
 
 ## Usage
 
-Open `web/index.html` in any mobile browser. No installation, no account, no internet connection required after the file is loaded.
+Open <https://eta.amh.me> on your phone and add it to the home screen if you like. No installation, no account; after the first visit it also works without an internet connection.
 
 ## Privacy
 
