@@ -13,3 +13,8 @@ Options -Indexes
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     Header always set Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
 </IfModule>
+
+# Browsers ask the server for a newer version every time (answer 304 if unchanged).
+<IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+</IfModule>
