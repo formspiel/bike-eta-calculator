@@ -4,17 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Mobile-first web app for calculating cycling ETA. The user enters speed and remaining distance; the app shows arrival time, a 7-row comparison table at ±0.3 km/h steps, and a shareable text summary. Two files: `index.html` (HTML, CSS, JS) and `sw.js` (service worker for offline use).
+Mobile-first web app for calculating cycling ETA. The user enters speed and remaining distance; the app shows arrival time, a 7-row comparison table at ±0.3 km/h steps, and a shareable text summary. Two files in `web/`: `index.html` (HTML, CSS, JS) and `sw.js` (service worker for offline use).
 
 ## Development
 
-No build step, no dependencies, no package manager. Open `index.html` directly in a browser (`file://` works) or serve with any static host. There are no tests, no lint commands, and no compile step.
+No build step, no dependencies, no package manager. Open `web/index.html` directly in a browser (`file://` works) or serve with any static host. There are no tests, no lint commands, and no compile step.
 
-**CI pipeline (on push to `main`):** checks out the full git history (`fetch-depth: 0`), stamps `__VERSION__` placeholder with `v1.{commit-count} ({short-hash})`, minifies `index.html` with `html-minifier-terser` (~27% size reduction), then deploys `index.html` and `sw.js` via FTPS using `curl`.
+**CI pipeline (on push to `main`):** checks out the full git history (`fetch-depth: 0`), stamps `__VERSION__` placeholder with `v1.{commit-count} ({short-hash})`, minifies `web/index.html` with `html-minifier-terser` (~27% size reduction, version pinned), then deploys `web/` via FTPS using `curl`. A new file in `web/` must be added to the upload list in `.github/workflows/deploy.yml`. Nothing is ever deleted on the server.
 
 **Deployment detail:** `curl --ssl-reqd --disable-epsv` uploads each file directly to the FTP server. `--ssl-reqd` requires FTPS (no plain-FTP fallback). `--disable-epsv` forces PASV mode instead of EPSV — required because kasserver drops IPv6 data connections. No third-party action is needed; `curl` is pre-installed on all GitHub Actions runners.
 
+**Layout:** the standard from formspiel/helper (`project-layout`), reduced to what a static site needs. The domain points at `web/`; the FTP account starts one level above. `web/.htaccess` sets the security headers. The workflow is the project's own because this repository is public and cannot call the shared one in the private helper repository.
+
 **Note on `fetch-depth: 0`:** required so `git rev-list --count HEAD` returns the real commit count. Without it, `actions/checkout` does a shallow clone and the counter is always `1`. For large repos where full history is too slow, use `${{ github.run_number }}` instead — it is a sequential counter maintained by GitHub and works with a shallow clone.
+
+## Rules (formspiel/helper project-layout)
+
+- Everything in code is in English, also when the conversation or concept is in German: file
+  and folder names, database tables and columns, variables, functions, CSS classes, API routes,
+  comments, commit messages. Texts the user sees stay in the language of the project.
+- Before working with real data (analysis, import, plausibility, UI tests), ask how to get
+  access to it, e.g. an export. Do not silently continue with assumptions or test data. If an
+  assumption is unavoidable, state it and check it as soon as the data is available.
 
 ## Hard constraints
 
@@ -26,7 +37,7 @@ No build step, no dependencies, no package manager. Open `index.html` directly i
 
 ## Architecture
 
-Two files: `index.html` (~550 lines, CSS custom properties → HTML structure → vanilla JS) and `sw.js` (35 lines, service worker). No module system, no bundler.
+Two files in `web/`: `index.html` (~550 lines, CSS custom properties → HTML structure → vanilla JS) and `sw.js` (35 lines, service worker). No module system, no bundler.
 
 ### Key tech decisions
 

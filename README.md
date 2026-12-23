@@ -19,7 +19,7 @@ A mobile-first web app for calculating estimated arrival time on a bike ride. En
 
 ## Usage
 
-Open `index.html` in any mobile browser. No installation, no account, no internet connection required after the file is loaded.
+Open `web/index.html` in any mobile browser. No installation, no account, no internet connection required after the file is loaded.
 
 ## Privacy
 
