@@ -34,8 +34,8 @@ jobs:
           curl --ssl-reqd --disable-epsv --silent --show-error --ftp-create-dirs \
                --user "$FTP_USERNAME:$FTP_PASSWORD" \
                --upload-file index.html \
-               "ftp://$FTP_SERVER:$FTP_PORT/v2/index.html"
+               "ftp://$FTP_SERVER:$FTP_PORT/web/v2/index.html"
           curl --ssl-reqd --disable-epsv --silent --show-error --ftp-create-dirs \
                --user "$FTP_USERNAME:$FTP_PASSWORD" \
                --upload-file sw.js \
-               "ftp://$FTP_SERVER:$FTP_PORT/v2/sw.js"
+               "ftp://$FTP_SERVER:$FTP_PORT/web/v2/sw.js"
