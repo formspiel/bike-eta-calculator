@@ -10,6 +10,7 @@ A mobile-first web app for calculating estimated arrival time on a bike ride. En
 - Optional planned stop time (min) added to ETA
 - Comparison table: ETA at your current speed and ±3 steps of 0.3 km/h, with one tap to adopt any row's speed
 - Pre-written summary text with ascent and stop details, shareable via the native OS share sheet (Messages, WhatsApp, etc.) or copy button on desktop
+- Optional swipe input (test): swipe up or down on a value instead of typing, switched on in Settings
 - Settings card to adjust the climbing penalty (default: 9 min per 100 m), saved between sessions
 - German and English UI, auto-detected from browser/OS language, switchable manually; comma or period as decimal separator
 - Dark and light mode, follows OS setting
@@ -23,4 +24,4 @@ Open `web/index.html` in any mobile browser. No installation, no account, no int
 
 ## Privacy
 
-The app sends no data anywhere. Everything runs locally in your browser. Only your climbing penalty preference is stored locally if you change it from the default.
+The app sends no data anywhere. Everything runs locally in your browser. Only your settings (climbing penalty, swipe input) are stored locally if you change them from the default.

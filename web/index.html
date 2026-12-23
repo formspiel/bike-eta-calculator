@@ -22,9 +22,11 @@
     --border:     #d1d1d6;
     --text:       #1c1c1e;
     --text-sec:   #6c6c70;
-    --accent:     #0a84ff;
+    --accent:     #0068d6;
+    --accent-bg:  #0068d6;
+    --pad:        min(1rem, 20px); /* spacing stops growing at very large text sizes */
     --row-alt:    #f2f2f7;
-    --row-hi-bg:  #0a84ff;
+    --row-hi-bg:  #0068d6;
     --row-hi-fg:  #ffffff;
   }
   @media (prefers-color-scheme: dark) {
@@ -35,12 +37,17 @@
       --text:      #f2f2f7;
       --text-sec:  #8e8e93;
       --row-alt:   #2c2c2e;
+      --accent:    #409cff;
+      --accent-bg: #0a5fcb;
       --row-hi-bg: #0a5fcb;
     }
   }
 
-  html { font-size: 100%; }
-  @supports (font: -apple-system-body) {
+  /* Text size: iOS Dynamic Type sets the root size, everything else is in rem. Other browsers
+     use their own font size setting. -webkit-touch-callout exists on iOS/iPadOS only: in
+     Safari on the Mac, -apple-system-body is a fixed 13px. */
+  html { font-size: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  @supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
     html { font: -apple-system-body; }
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,6 +61,9 @@
     padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
              env(safe-area-inset-bottom, 1rem) env(safe-area-inset-left, 0);
     min-height: 100dvh;
+    overflow-wrap: break-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
   }
 
   .sr-only {
@@ -65,13 +75,14 @@
   header, main { max-width: 36rem; margin-inline: auto; }
 
   header {
-    padding: 0.75rem 1rem 0.5rem;
+    padding: 0.75rem var(--pad) 0.5rem;
     border-bottom: 1px solid var(--border);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.5rem 0.75rem;
   }
-  header h1 { flex: 1; font-size: var(--fs-title); font-weight: 700; letter-spacing: -0.01em; }
+  header h1 { flex: 1 1 auto; font-size: var(--fs-title); font-weight: 700; letter-spacing: -0.01em; }
 
   #clock { font-size: var(--fs-label); color: var(--text-sec); font-variant-numeric: tabular-nums; }
 
@@ -91,13 +102,15 @@
   #lang-btn:focus-visible, #settings-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   #settings-btn[aria-expanded="true"] { background: var(--border); }
 
-  main { padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+  main { padding: var(--pad); display: flex; flex-direction: column; gap: 1rem; }
+  main > * { min-width: 0; }
 
   fieldset {
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--surface);
-    padding: 0.75rem 1rem;
+    padding: 0.75rem var(--pad);
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -111,7 +124,7 @@
     padding: 0 0.25rem;
   }
   .field { display: flex; align-items: center; gap: 0.5rem; }
-  label { flex: 1; font-size: var(--fs-body); }
+  label { flex: 1; min-width: 0; font-size: var(--fs-body); }
   .unit { font-size: var(--fs-label); color: var(--text-sec); white-space: nowrap; width: 2.75rem; display: inline-block; }
 
   input[type="text"] {
@@ -128,13 +141,44 @@
     appearance: none;
   }
   input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type="checkbox"] { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--accent-bg); }
+  input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Swipe input (optional, see settings) */
+  input.swipe {
+    border-color: transparent;
+    background: var(--row-alt);
+    color: var(--accent);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: ns-resize;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input.swipe.is-dragging { background: var(--accent-bg); color: #fff; }
+  #swipe-tooltip {
+    position: fixed;
+    z-index: 1;
+    background: var(--text);
+    color: var(--bg);
+    padding: 0.375rem 0.875rem;
+    border-radius: 10px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+  }
 
   .card {
     position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 0.75rem 1rem 0.875rem;
+    padding: 0.75rem var(--pad) 0.875rem;
     margin-top: 0.5rem;
   }
   .card-label {
@@ -165,7 +209,9 @@
   table { width: 100%; border-collapse: collapse; font-size: var(--fs-label); font-variant-numeric: tabular-nums; }
   th {
     text-align: left;
-    padding: 0.375rem 0.5rem 0.375rem 1rem;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+    padding: 0.375rem 0.25rem 0.375rem var(--pad);
     background: var(--row-alt);
     font-weight: 600;
     font-size: var(--fs-caption);
@@ -173,7 +219,7 @@
     letter-spacing: 0.04em;
     color: var(--text-sec);
   }
-  td { padding: 0.4rem 0.5rem 0.4rem 1rem; border-top: 1px solid var(--border); vertical-align: middle; }
+  td { padding: 0.4rem 0.25rem 0.4rem var(--pad); border-top: 1px solid var(--border); vertical-align: middle; }
   td:last-child { padding-right: 0.75rem; text-align: right; }
   tr:nth-child(even) td { background: var(--row-alt); }
   tr.current-row td { background: var(--row-hi-bg); color: var(--row-hi-fg); font-weight: 700; }
@@ -202,7 +248,7 @@
 
   .btn-primary {
     align-self: flex-start;
-    background: var(--accent);
+    background: var(--accent-bg);
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -218,12 +264,48 @@
 
   .empty { font-size: var(--fs-body); color: var(--text-sec); }
   .empty .empty-text { font-style: italic; }
-  td.empty { text-align: left; color: var(--text-sec); padding-left: 1rem; }
+  td.empty { text-align: left; color: var(--text-sec); }
 
   .settings-note {
     font-size: var(--fs-caption);
     color: var(--text-sec);
     margin-top: 0.5rem;
+  }
+
+  /* Little room for the text (large text size, zoom, narrow screen): stack instead of side by
+     side. rem in a container query follows the real text size; in a media query it does not. */
+  main { container-type: inline-size; }
+  @container (max-width: 15.5rem) {
+    .field { flex-wrap: wrap; }
+    .field label { flex-basis: 100%; }
+    .field label.inline { flex-basis: 0; }
+    .field input[type="text"] { flex: 1; width: 0; min-width: 0; }
+    .unit { width: auto; }
+    .card-label { position: static; padding: 0; line-height: 1.3; margin-bottom: 0.25rem; }
+    #table-region .card-label { padding-inline: var(--pad); }
+  }
+  @container (max-width: 19.75rem) { /* the four columns need more room than the fields */
+    table, tbody { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+    tbody tr {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.75rem), 1fr));
+      gap: 0.5rem 0.75rem;
+      align-items: end;
+      padding: 0.625rem var(--pad);
+      border-top: 1px solid var(--border);
+    }
+    tbody td, tbody td:last-child { padding: 0; border: 0; text-align: left; font-size: var(--fs-body); min-width: 0; }
+    td.empty { grid-column: 1 / -1; }
+    td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: var(--fs-caption);
+      font-weight: 400;
+    }
+    tr:nth-child(even) { background: var(--row-alt); }
+    tr.current-row { background: var(--row-hi-bg); }
+    .use-btn { padding: 0.375rem 0.75rem; }
   }
 </style>
 </head>
@@ -268,17 +350,17 @@
 
   <div class="card" role="region" id="table-region" style="padding:0.75rem 0 0;">
     <div class="card-label" data-i18n="etaBySpeed" aria-hidden="true">ETA by speed</div>
-    <table style="margin-top:0.5rem;">
-      <thead>
-        <tr>
-          <th scope="col" data-i18n="thSpeed">Speed (km/h)</th>
-          <th scope="col" data-i18n="thEta">ETA</th>
-          <th scope="col" data-i18n="thDur">Travel time</th>
-          <th scope="col"><span class="sr-only" data-i18n="thUse">Use</span></th>
+    <table role="table" style="margin-top:0.5rem;">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" data-i18n="thSpeed">Speed (km/h)</th>
+          <th role="columnheader" scope="col" data-i18n="thEta">ETA</th>
+          <th role="columnheader" scope="col" data-i18n="thDur">Travel time</th>
+          <th role="columnheader" scope="col"><span class="sr-only" data-i18n="thUse">Use</span></th>
         </tr>
       </thead>
-      <tbody id="eta-table">
-        <tr><td colspan="4" class="empty" data-i18n="empty">&#x2139;&#xFE0E; <span class="empty-text">Enter speed &amp; distance above</span></td></tr>
+      <tbody role="rowgroup" id="eta-table">
+        <tr role="row"><td role="cell" colspan="4" class="empty" data-i18n="empty">&#x2139;&#xFE0E; <span class="empty-text">Enter speed &amp; distance above</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -300,9 +382,16 @@
       <span class="unit" aria-hidden="true">min</span>
     </div>
     <p class="settings-note" data-i18n="penaltyNote">Added to ETA for every 100 m of ascent. Default: 9 min.</p>
+    <div class="field" style="margin-top:0.75rem;">
+      <label class="inline" for="swipe" data-i18n="swipeLabel">Swipe input (test)</label>
+      <input type="checkbox" id="swipe" aria-describedby="swipe-note">
+    </div>
+    <p class="settings-note" id="swipe-note" data-i18n="swipeNote">Swipe up or down on a value instead of typing it.</p>
     <p class="settings-note" id="app-version">__VERSION__</p>
   </div>
 </main>
+
+<div id="swipe-tooltip" aria-hidden="true" hidden></div>
 
 <script>
 (function () {
@@ -321,6 +410,7 @@
       copy: 'Copy', copied: 'Copied!', useRow: 'Use', share: 'Share',
       settingsLabel: 'Settings', penaltyLabel: 'Min per 100 m',
       penaltyNote: 'Added to ETA for every 100 m of ascent. Default: 9 min.',
+      swipeLabel: 'Swipe input (test)', swipeNote: 'Swipe up or down on a value instead of typing it.',
       clockLabel: 'Current time', etaLabel: 'ETA', tableLabel: 'ETA by speed',
       smsRegionLabel: 'Text message summary', settingsRegionLabel: 'Settings',
       langSwitch: 'Zu Deutsch wechseln', settingsSwitch: 'Settings',
@@ -344,6 +434,7 @@
       copy: 'Kopieren', copied: 'Kopiert!', useRow: 'Übern.', share: 'Teilen',
       settingsLabel: 'Einstellungen', penaltyLabel: 'Min pro 100 m',
       penaltyNote: 'Wird pro 100 m Anstieg zur Ankunftszeit addiert. Standard: 9 Min.',
+      swipeLabel: 'Swipe-Eingabe (Test)', swipeNote: 'Auf einem Wert nach oben oder unten wischen statt tippen.',
       clockLabel: 'Aktuelle Uhrzeit', etaLabel: 'Ankunftszeit', tableLabel: 'Ankunft nach Tempo',
       smsRegionLabel: 'SMS-Zusammenfassung', settingsRegionLabel: 'Einstellungen',
       langSwitch: 'Switch to English', settingsSwitch: 'Einstellungen',
@@ -464,6 +555,10 @@
     copyBtn.textContent    = s('copy');
   }
 
+  function cell(labelKey, text) {
+    return '<td role="cell" data-label="' + s(labelKey) + '">' + text + '</td>';
+  }
+
   function update() {
     var spd  = parseVal(speedEl);
     var km   = parseVal(kmEl);
@@ -476,7 +571,7 @@
 
     if (!spd || !km || spd <= 0 || km <= 0) {
       etaEl.textContent      = '–';
-      tableEl.innerHTML      = '<tr><td colspan="4" class="empty">' + s('empty') + '</td></tr>';
+      tableEl.innerHTML      = '<tr role="row"><td role="cell" colspan="4" class="empty">' + s('empty') + '</td></tr>';
       summEl.innerHTML       = s('smsEmpty');
       summEl.className       = 'empty';
       shareBtn.style.display = 'none';
@@ -495,11 +590,11 @@
       var rowHours = km / sv + extraHours;
       var rowArr   = new Date(Date.now() + Math.round(rowHours * 3600000));
       var cls = i === 0 ? ' class="current-row"' : '';
-      rows += '<tr' + cls + '>' +
-              '<td>' + sv.toFixed(1) + '</td>' +
-              '<td>' + fmts(rowArr) + '</td>' +
-              '<td>' + dur(rowHours) + '</td>' +
-              '<td><button class="use-btn" type="button" data-s="' + sv.toFixed(1) + '">' + s('useRow') + '</button></td>' +
+      rows += '<tr role="row"' + cls + '>' +
+              cell('thSpeed', sv.toFixed(1)) +
+              cell('thEta', fmts(rowArr)) +
+              cell('thDur', dur(rowHours)) +
+              '<td role="cell"><button class="use-btn" type="button" data-s="' + sv.toFixed(1) + '">' + s('useRow') + '</button></td>' +
               '</tr>';
     }
     tableEl.innerHTML = rows;
@@ -511,6 +606,7 @@
     var btn = e.target.closest('.use-btn');
     if (!btn) return;
     speedEl.value = btn.getAttribute('data-s');
+    if (swipeOn) speedEl.setAttribute('aria-valuenow', speedEl.value);
     update();
   });
 
@@ -522,6 +618,97 @@
   kmEl.addEventListener('input', update);
   ascEl.addEventListener('input', update);
   stopEl.addEventListener('input', update);
+
+  // ── Swipe input (optional) ─────────────────────────────
+  var SWIPE_KEY = 'eta_swipe';
+  var SWIPE = {
+    speed: { step: 0.1, px: 2, max: 100,  dec: 1, def: 20 },
+    km:    { step: 1,   px: 3, max: 1000, dec: 0, def: 50 },
+    asc:   { step: 5,   px: 3, max: 9000, dec: 0, def: 0  },
+    stop:  { step: 1,   px: 4, max: 600,  dec: 0, def: 0  }
+  };
+  var swipeOn   = false;
+  var swipeEl   = document.getElementById('swipe');
+  var tooltipEl = document.getElementById('swipe-tooltip');
+
+  function setSwipeVal(el, v) {
+    var cfg = SWIPE[el.id];
+    v = Math.round(Math.max(0, Math.min(cfg.max, v)) / cfg.step) * cfg.step;
+    el.value = v.toFixed(cfg.dec);
+    el.setAttribute('aria-valuenow', el.value);
+    update();
+  }
+
+  function initSwipe(el) {
+    var cfg = SWIPE[el.id];
+    var startY = null, startVal;
+
+    function end() {
+      startY = null;
+      el.classList.remove('is-dragging');
+      tooltipEl.hidden = true;
+    }
+    // Stops iOS text selection and the magnifier; pointer events still arrive.
+    el.addEventListener('touchstart', function (e) { if (swipeOn) e.preventDefault(); }, { passive: false });
+    el.addEventListener('pointerdown', function (e) {
+      if (!swipeOn || !e.isPrimary || e.button !== 0) return;
+      startY   = e.clientY;
+      startVal = parseVal(el) || 0;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add('is-dragging');
+      tooltipEl.textContent = el.value;
+      tooltipEl.hidden = false;
+      // Next to the finger, so the value stays readable.
+      var left = e.clientX - tooltipEl.offsetWidth - 34;
+      tooltipEl.style.left = Math.max(8, left) + 'px';
+      tooltipEl.style.top  = (e.clientY - tooltipEl.offsetHeight / 2) + 'px';
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (startY === null || !e.isPrimary) return;
+      setSwipeVal(el, startVal + (startY - e.clientY) * cfg.step / cfg.px);
+      tooltipEl.textContent = el.value;
+      tooltipEl.style.top = (e.clientY - tooltipEl.offsetHeight / 2) + 'px';
+    });
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('keydown', function (e) {
+      var steps = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+      if (!swipeOn || !steps) return;
+      setSwipeVal(el, (parseVal(el) || 0) + steps * cfg.step);
+      e.preventDefault();
+    });
+  }
+
+  var swipeInputs = [speedEl, kmEl, ascEl, stopEl];
+  swipeInputs.forEach(initSwipe);
+
+  // Same input elements in both modes, so the values stay when switching.
+  function setSwipe(on) {
+    swipeOn = on;
+    swipeEl.checked = on;
+    swipeInputs.forEach(function (el) {
+      el.readOnly = on;
+      el.classList.toggle('swipe', on);
+      if (on) {
+        el.setAttribute('role', 'spinbutton');
+        el.setAttribute('aria-valuemin', 0);
+        el.setAttribute('aria-valuemax', SWIPE[el.id].max);
+        if (isNaN(parseVal(el))) el.value = SWIPE[el.id].def.toFixed(SWIPE[el.id].dec);
+        el.setAttribute('aria-valuenow', parseVal(el));
+      } else {
+        ['role', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow'].forEach(function (a) { el.removeAttribute(a); });
+      }
+    });
+    update();
+  }
+
+  swipeEl.addEventListener('change', function () {
+    setSwipe(swipeEl.checked);
+    try {
+      if (swipeOn) { localStorage.setItem(SWIPE_KEY, '1'); }
+      else { localStorage.removeItem(SWIPE_KEY); }
+    } catch (e) {}
+  });
 
   // ── Share / Copy ───────────────────────────────────────
   shareBtn.addEventListener('click', function () {
@@ -541,6 +728,7 @@
 
   // Init
   applyLang();
+  try { if (localStorage.getItem(SWIPE_KEY)) setSwipe(true); } catch (e) {}
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js');
