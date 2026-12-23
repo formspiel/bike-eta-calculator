@@ -1,0 +1,54 @@
+# Own workflow, not the shared one from formspiel/helper: this repository is public and
+# cannot call a workflow in a private repository. Same rules: FTPS only, nothing is deleted.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Minify and Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # required for git rev-list --count
+
+      - name: Stamp version
+        run: |
+          VERSION="v1.$(git rev-list --count HEAD) ($(git rev-parse --short HEAD))"
+          export VERSION
+          perl -0pi -e 's/__VERSION__/$ENV{VERSION}/g' web/index.html
+
+      - name: Minify
+        run: npx --yes html-minifier-terser@7.2.0 --collapse-whitespace --remove-comments --minify-css true --minify-js true web/index.html -o web/index.html
+
+      # The FTP account starts in the project folder; the domain points at its web/.
+      # The service worker comes last, after the page it caches.
+      - name: Deploy via FTPS
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+        run: |
+          for f in web/.htaccess web/index.html web/sw.js; do
+            curl --ssl-reqd --disable-epsv --silent --show-error --ftp-create-dirs \
+                 --connect-timeout 30 --max-time 300 --retry 2 --retry-delay 5 \
+                 --user "$FTP_USERNAME:$FTP_PASSWORD" \
+                 --upload-file "$f" \
+                 "ftp://$FTP_SERVER:${FTP_PORT:-21}/$f"
+            echo "uploaded $f"
+          done
