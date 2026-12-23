@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Veloklock (formerly ETA Calculator): mobile-first web app for calculating cycling ETA. The user enters speed and remaining distance; the app shows arrival time, a 7-row comparison table at ±0.3 km/h steps, and a shareable text summary. Two files in `web/`: `index.html` (HTML, CSS, JS) and `sw.js` (service worker for offline use).
+Veloklock (formerly ETA Calculator): mobile-first web app for calculating cycling ETA. The user enters speed and remaining distance, optionally ascent and a planned stop; the app shows arrival time, a 7-row comparison table at ±0.3 km/h steps, and a shareable text summary. Two files in `web/`: `index.html` (HTML, CSS, JS) and `sw.js` (service worker for offline use).
 
 ## Development
 
@@ -14,7 +14,7 @@ No build step, no dependencies, no package manager. Open `web/index.html` direct
 
 **Deployment detail:** `curl --ssl-reqd --disable-epsv` uploads each file directly to the FTP server. `--ssl-reqd` requires FTPS (no plain-FTP fallback). `--disable-epsv` forces PASV mode instead of EPSV — required because kasserver drops IPv6 data connections. No third-party action is needed; `curl` is pre-installed on all GitHub Actions runners.
 
-**Layout:** the standard from formspiel/helper (`project-layout`), reduced to what a static site needs. The domain points at `web/`; the FTP account starts one level above. `web/.htaccess` sets the security headers. The workflow is the project's own because this repository is public and cannot call the shared one in the private helper repository.
+**Layout:** the standard from formspiel/helper (`project-layout`), reduced to what a static site needs. The domain points at `web/`; the FTP account starts one level above. `web/.htaccess` sets the security headers and `Cache-Control: no-cache`; HTTPS is forced in KAS. The workflow is the project's own because this repository is public and cannot call the shared one in the private helper repository.
 
 **Note on `fetch-depth: 0`:** required so `git rev-list --count HEAD` returns the real commit count. Without it, `actions/checkout` does a shallow clone and the counter is always `1`. For large repos where full history is too slow, use `${{ github.run_number }}` instead — it is a sequential counter maintained by GitHub and works with a shallow clone.
 
@@ -37,11 +37,11 @@ No build step, no dependencies, no package manager. Open `web/index.html` direct
 
 ## Architecture
 
-Two files in `web/`: `index.html` (~550 lines, CSS custom properties → HTML structure → vanilla JS) and `sw.js` (35 lines, service worker). No module system, no bundler.
+Two files in `web/`: `index.html` (~750 lines, CSS custom properties → HTML structure → vanilla JS) and `sw.js` (service worker). No module system, no bundler.
 
 ### Key tech decisions
 
-**`type="text"` inputs, not `type="number"`** — `type="number"` silently strips commas before JS fires, breaking German decimal input (e.g. `23,5`). Both inputs use `type="text" inputmode="decimal"`. `parseVal()` does `.replace(',', '.')` before `parseFloat`.
+**`type="text"` inputs, not `type="number"`** — `type="number"` silently strips commas before JS fires, breaking German decimal input (e.g. `23,5`). All inputs use `type="text" inputmode="decimal"`. `parseVal()` does `.replace(',', '.')` before `parseFloat`.
 
 **Floating card labels** — All sections use `.card` + `.card-label` (absolutely positioned, background matches surface) to mimic `<fieldset>` + `<legend>`. The table card must **not** have `overflow:hidden` or the label gets clipped.
 
@@ -84,8 +84,10 @@ Two files in `web/`: `index.html` (~550 lines, CSS custom properties → HTML st
 |---|---|
 | `applyLang()` | Sets `document.documentElement.lang`, updates all `[data-i18n]` elements and aria-labels |
 | `update()` | Main recalculation: reads inputs, updates ETA, table, summary |
-| `setSummary(spd, km)` | Writes summary text, shows share/copy buttons |
-| `arrival(spd, km)` | Returns `Date` of arrival |
+| `setSummary(spd, km, asc, stop, arr)` | Writes summary text, shows share/copy buttons |
+| `cell(labelKey, text)` | Table cell with the column label for the stacked layout |
+| `setSwipe(on)` | Switches the four inputs between typing and swiping |
+| `initSwipe(el)`, `setSwipeVal(el, v)` | Pointer and key handling, limits and steps from `SWIPE` |
 | `dur(hours)` | Formats decimal hours as `1h 23m` or `45 min` |
 | `parseVal(el)` | `parseFloat` with comma→period normalisation |
 | `tick()` | Updates clock every second |
@@ -94,4 +96,5 @@ Two files in `web/`: `index.html` (~550 lines, CSS custom properties → HTML st
 ## Open todos
 
 - **Font scaling / Dynamic Type** — check on a real iPhone, in Safari and from the home screen, at the largest text size.
-- **Swipe input** — decide after testing on the road: keep, make default or remove.
+- **Swipe input** — decide after testing on the road: keep, make default or remove (issue 13).
+- **App icon, `scope` and `description` in the manifest** (issue 26).
