@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-Mobile-first web app for calculating cycling ETA. The user enters speed and remaining distance; the app shows arrival time, a 7-row comparison table at ±0.3 km/h steps, and a shareable text summary. Two files in `web/`: `index.html` (HTML, CSS, JS) and `sw.js` (service worker for offline use).
+Veloklock (formerly ETA Calculator): mobile-first web app for calculating cycling ETA. The user enters speed and remaining distance; the app shows arrival time, a 7-row comparison table at ±0.3 km/h steps, and a shareable text summary. Two files in `web/`: `index.html` (HTML, CSS, JS) and `sw.js` (service worker for offline use).
 
 ## Development
 
 No build step, no dependencies, no package manager. Open `web/index.html` directly in a browser (`file://` works) or serve with any static host. There are no tests, no lint commands, and no compile step.
 
-**CI pipeline (on push to `main`):** checks out the full git history (`fetch-depth: 0`), stamps `__VERSION__` placeholder with `v1.{commit-count} ({short-hash})`, minifies `web/index.html` with `html-minifier-terser` (~27% size reduction, version pinned), then deploys `web/` via FTPS using `curl`. A new file in `web/` must be added to the upload list in `.github/workflows/deploy.yml`. Nothing is ever deleted on the server.
+**CI pipeline (on push to `main`):** checks out the full git history (`fetch-depth: 0`), replaces `<!-- FOOTER -->` with the standard footer including the version `v1.{commit-count} ({short-hash})`, minifies `web/index.html` with `html-minifier-terser` (~27% size reduction, version pinned), then deploys `web/` via FTPS using `curl`. A new file in `web/` must be added to the upload list in `.github/workflows/deploy.yml`. Nothing is ever deleted on the server.
 
 **Deployment detail:** `curl --ssl-reqd --disable-epsv` uploads each file directly to the FTP server. `--ssl-reqd` requires FTPS (no plain-FTP fallback). `--disable-epsv` forces PASV mode instead of EPSV — required because kasserver drops IPv6 data connections. No third-party action is needed; `curl` is pre-installed on all GitHub Actions runners.
 
