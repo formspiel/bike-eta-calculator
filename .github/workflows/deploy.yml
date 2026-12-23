@@ -32,6 +32,7 @@ jobs:
           VERSION="v1.$(git rev-list --count HEAD) ($(git rev-parse --short HEAD))"
           FOOTER='Made with ♡ by <a href="https://github.com/formspiel">formspiel</a> and <a href="https://claude.ai">Claude</a> · '"$VERSION"
           export VERSION FOOTER
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           perl -0pi -e 's/__VERSION__/$ENV{VERSION}/g; s/<!-- FOOTER -->/$ENV{FOOTER}/g' web/index.html
 
       - name: Minify
@@ -54,3 +55,15 @@ jobs:
                  "ftp://$FTP_SERVER:${FTP_PORT:-21}/$f"
             echo "uploaded $f"
           done
+
+      # The upload can succeed while the site is broken, e.g. when the domain points elsewhere.
+      - name: Check the live site
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if curl --silent --show-error --fail --max-time 20 https://eta.amh.me/ | grep -qF "$VERSION"; then
+              echo "live: $VERSION"; exit 0
+            fi
+            echo "attempt $attempt: $VERSION is not live yet"; sleep 10
+          done
+          echo "::error::Upload complete, but https://eta.amh.me/ does not show $VERSION"
+          exit 1

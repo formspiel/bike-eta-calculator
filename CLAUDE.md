@@ -10,7 +10,7 @@ Veloklock (formerly ETA Calculator): mobile-first web app for calculating cyclin
 
 No build step, no dependencies, no package manager. Open `web/index.html` directly in a browser (`file://` works) or serve with any static host. There are no tests, no lint commands, and no compile step.
 
-**CI pipeline (on push to `main`):** checks out the full git history (`fetch-depth: 0`), replaces `<!-- FOOTER -->` with the standard footer including the version `v1.{commit-count} ({short-hash})`, minifies `web/index.html` with `html-minifier-terser` (~27% size reduction, version pinned), then deploys `web/` via FTPS using `curl`. A new file in `web/` must be added to the upload list in `.github/workflows/deploy.yml`. Nothing is ever deleted on the server.
+**CI pipeline (on push to `main`):** checks out the full git history (`fetch-depth: 0`), replaces `<!-- FOOTER -->` with the standard footer including the version `v1.{commit-count} ({short-hash})`, minifies `web/index.html` with `html-minifier-terser` (~27% size reduction, version pinned), then deploys `web/` via FTPS using `curl`. A new file in `web/` must be added to the upload list in `.github/workflows/deploy.yml`. Nothing is ever deleted on the server. The run then checks that `https://eta.amh.me/` shows the new version and fails otherwise.
 
 **Deployment detail:** `curl --ssl-reqd --disable-epsv` uploads each file directly to the FTP server. `--ssl-reqd` requires FTPS (no plain-FTP fallback). `--disable-epsv` forces PASV mode instead of EPSV — required because kasserver drops IPv6 data connections. No third-party action is needed; `curl` is pre-installed on all GitHub Actions runners.
 
@@ -63,7 +63,7 @@ Two files in `web/`: `index.html` (~550 lines, CSS custom properties → HTML st
 
 **Desktop layout** — `header, main { max-width: 36rem; margin-inline: auto; }` centres the single-column layout on wide viewports without a wrapper element.
 
-**Service worker (`sw.js`)** — network-first strategy: tries the network on every request, updates the cache on success (never with an error page), falls back to cache when offline. Cache name `eta-v1`; change to `eta-v2` etc. to force a full cache bust if needed. Does not register on `file://` URLs, so local development is unaffected.
+**Service worker (`sw.js`)** — network-first strategy: tries the network on every request, shows the offline copy if there is no answer within 2 s (poor signal; the download continues for the next start), updates the cache on success (never with an error page), falls back to cache when offline. Cache name `eta-v1`; change to `eta-v2` etc. to force a full cache bust if needed. Does not register on `file://` URLs, so local development is unaffected.
 
 ### Key CSS classes
 
