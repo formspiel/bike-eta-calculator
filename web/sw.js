@@ -26,8 +26,11 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(
     fetch(e.request)
       .then(function (res) {
-        var clone = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(e.request, clone); });
+        // Never keep an error page: it would replace the working offline copy.
+        if (res.ok) {
+          var clone = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(e.request, clone); });
+        }
         return res;
       })
       .catch(function () { return caches.match(e.request); })
