@@ -1,4 +1,4 @@
-# ETA Calculator
+# Veloklock
 
 A mobile-first web app for calculating estimated arrival time on a bike ride. Enter the average speed from your bike computer and how far you still have to go — the app shows your ETA, a comparison table across nearby speeds, and a shareable message you can send to let people know when you'll arrive. Works reliably even with a poor signal, and fully offline once loaded.
 
